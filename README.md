@@ -40,7 +40,7 @@ composer require alto/code-slicer
 
 Code Slicer requires PHP 8.4 or later, the tokenizer extension, and `alto/language`.
 
-## Quick start
+## Quick Start
 
 Select a PHP method from an in-memory source:
 
@@ -176,6 +176,10 @@ source rewriting.
 - [Documentation home](docs/index.md)
 - [Installation](docs/installation.md)
 - [Getting started](docs/getting-started.md)
+- [Sources](docs/sources.md)
+- [Lines and text](docs/lines-and-text.md)
+- [Declarations](docs/declarations.md)
+- [Positions](docs/positions.md)
 - [Selectors](docs/selectors.md)
 - [Languages](docs/languages/index.md)
 
