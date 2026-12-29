@@ -1,38 +1,42 @@
 # Installation
 
-Code Slicer requires PHP 8.4 or later and the Tokenizer extension. Composer
-installs its `alto/language` dependency automatically.
+Code Slicer runs on PHP 8.4 or later with the `tokenizer` extension, which
+reads PHP declarations. Composer also installs `alto/language`, the registry
+that maps file names and slugs to languages.
 
-## Install
+## Install the package
 
-Run this command in your project directory:
-
-```sh
+```bash
 composer require alto/code-slicer
 ```
 
-## Verify the installation
+## Check the installation
 
-Create `check.php` beside the `vendor` directory:
+Save this script as `check.php` next to the `vendor` directory:
 
 ```php
 <?php
+
+declare(strict_types=1);
 
 require __DIR__.'/vendor/autoload.php';
 
 use Alto\Code\Slicer\CodeSource;
 
-$slice = CodeSource::fromString("first\nsecond")->lines(2, 2);
-echo $slice->content(), "\n";
+$code = "final class Health\n{\n    public function check(): bool\n    {\n        return true;\n    }\n}\n";
+
+$slice = CodeSource::fromString($code, 'php')->slice()->method('check');
+
+echo "check() starts on line {$slice->startLine()}\n";
 ```
 
-Run `php check.php`. The result should be:
+Run `php check.php`:
 
 ```text
-second
+check() starts on line 3
 ```
 
-Framework applications usually load Composer's autoloader already. Standalone
-scripts need the `require` statement shown above.
-
-Continue with [Getting started](getting-started.md) to extract a PHP method.
+The script resolves the `php` slug through `alto/language` and reads the
+method with the tokenizer, so a correct line proves the whole chain works. A
+framework application loads the autoloader for you; keep the `require` line
+for a standalone script.
