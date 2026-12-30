@@ -414,7 +414,7 @@ final class JavaScriptSourceStructure implements ClassStructure, MethodStructure
         $matching = $this->matchingBraces();
         $count = count($this->tokens);
 
-        /** @var list<array{name: string, bodyStart: int, bodyEnd: int}> $classBodies */
+        /** @var list<array{name: ?string, bodyStart: int, bodyEnd: int}> $classBodies */
         $classBodies = [];
 
         for ($index = 0; $index < $count; ++$index) {
@@ -426,11 +426,18 @@ final class JavaScriptSourceStructure implements ClassStructure, MethodStructure
 
             $nameIndex = $this->nextToken($index + 1);
 
-            if (null === $nameIndex || 'word' !== $this->tokens[$nameIndex]['kind'] || '{' === $this->tokens[$nameIndex]['text']) {
+            if (null === $nameIndex) {
                 continue;
             }
 
-            $openIndex = $this->braceAfter($nameIndex + 1, $matching);
+            $name = $this->tokens[$nameIndex]['text'];
+            if (\in_array($name, ['{', 'extends', 'implements'], true)) {
+                $name = null;
+            } elseif ('word' !== $this->tokens[$nameIndex]['kind']) {
+                continue;
+            }
+
+            $openIndex = $this->braceAfter($nameIndex, $matching);
 
             if (null === $openIndex) {
                 continue;
@@ -438,15 +445,17 @@ final class JavaScriptSourceStructure implements ClassStructure, MethodStructure
 
             $closeIndex = $matching[$openIndex];
 
-            $this->classes[] = new SourceSymbol(
-                SymbolKind::ClassLike,
-                $this->tokens[$nameIndex]['text'],
-                new SourceRange($this->declarationStart($index), $this->tokens[$closeIndex]['end']),
-                new SourceRange($this->tokens[$openIndex]['end'], $this->tokens[$closeIndex]['start']),
-            );
+            if (null !== $name) {
+                $this->classes[] = new SourceSymbol(
+                    SymbolKind::ClassLike,
+                    $name,
+                    new SourceRange($this->declarationStart($index), $this->tokens[$closeIndex]['end']),
+                    new SourceRange($this->tokens[$openIndex]['end'], $this->tokens[$closeIndex]['start']),
+                );
+            }
 
             $classBodies[] = [
-                'name' => $this->tokens[$nameIndex]['text'],
+                'name' => $name,
                 'bodyStart' => $openIndex,
                 'bodyEnd' => $closeIndex,
             ];
@@ -463,7 +472,7 @@ final class JavaScriptSourceStructure implements ClassStructure, MethodStructure
 
     /**
      * @param array<int, int>                                  $matching
-     * @param array{name: string, bodyStart: int, bodyEnd: int} $body
+     * @param array{name: ?string, bodyStart: int, bodyEnd: int} $body
      */
     private function collectMethods(array $body, array $matching): void
     {
@@ -486,7 +495,15 @@ final class JavaScriptSourceStructure implements ClassStructure, MethodStructure
                 continue;
             }
 
-            $method = $this->readMember($index, $matching);
+            $first = $index;
+            while ('@' === $this->tokens[$index]['text']) {
+                $index = $this->afterDecorator($index, $matching);
+                if (null === $index || $index >= $body['bodyEnd']) {
+                    return;
+                }
+            }
+
+            $method = $this->readMember($index, $first, $matching);
 
             if (null === $method) {
                 ++$index;
@@ -509,6 +526,37 @@ final class JavaScriptSourceStructure implements ClassStructure, MethodStructure
     }
 
     /**
+     * Skip the decorator as a unit so neither its name nor a call in its
+     * arguments can be mistaken for a method, even on a decorated field.
+     *
+     * @param array<int, int> $matching
+     */
+    private function afterDecorator(int $index, array $matching): ?int
+    {
+        $index = $this->nextToken($index + 1);
+
+        while (null !== $index) {
+            $text = $this->tokens[$index]['text'];
+
+            if ('(' === $text && isset($matching[$index])) {
+                $index = $this->nextToken($matching[$index] + 1);
+            } elseif ('word' === $this->tokens[$index]['kind']) {
+                $index = $this->skipTypeParameters($this->nextToken($index + 1));
+            } else {
+                break;
+            }
+
+            if (null !== $index && '.' === $this->tokens[$index]['text']) {
+                $index = $this->nextToken($index + 1);
+            } elseif (null === $index || '(' !== $this->tokens[$index]['text']) {
+                break;
+            }
+        }
+
+        return $index;
+    }
+
+    /**
      * Reads a member declaration at `$index`, or nothing when what sits there
      * is not one.
      *
@@ -516,9 +564,8 @@ final class JavaScriptSourceStructure implements ClassStructure, MethodStructure
      *
      * @return array{string, int, int, int}|null the name, the range and the token to resume from
      */
-    private function readMember(int $index, array $matching): ?array
+    private function readMember(int $index, int $first, array $matching): ?array
     {
-        $first = $index;
 
         // modifiers, then an optional generator star, then the name
         while (isset($this->tokens[$index])

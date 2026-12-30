@@ -142,7 +142,9 @@ export function parse<T>(raw: string): T {
 ```
 
 - `export`, `export default`, and a comment right above a declaration belong
-  to it, and so do the decorators of a class.
+  to it, and so do the decorators of a class or method.
+- An anonymous class has no name for `class()`. Its methods remain selectable
+  with `method()`.
 - A private method `#reset()` answers `method('reset')`.
 - Methods may carry `static`, `async`, `get`, `set`, or a generator `*`.
 - Generics, parameter types, and return types stay in the slice as written.
