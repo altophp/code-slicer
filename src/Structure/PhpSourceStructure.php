@@ -278,14 +278,28 @@ final class PhpSourceStructure implements ClassStructure, MethodStructure
             $token = $tokens[$index];
 
             if (';' === $token->text || '{' === $token->text || '}' === $token->text || T_OPEN_TAG === $token->id) {
-                $startIndex = $index + 1;
-                $count = count($tokens);
+                $startIndex = null;
 
-                while ($startIndex < $count && T_WHITESPACE === $tokens[$startIndex]->id) {
-                    ++$startIndex;
+                // Only leading comments can be detached. A blank line inside
+                // an attribute must never split the declaration.
+                for ($cursor = $index + 1; $cursor < $declarationIndex; ++$cursor) {
+                    $leading = $tokens[$cursor];
+
+                    if (T_WHITESPACE === $leading->id) {
+                        if (1 === preg_match('/\R\h*+\R/', $leading->text)) {
+                            $startIndex = null;
+                        }
+
+                        continue;
+                    }
+
+                    $startIndex ??= $cursor;
+                    if (!$leading->is([T_COMMENT, T_DOC_COMMENT])) {
+                        break;
+                    }
                 }
 
-                return $this->startOfIndentedLine($tokens, $startIndex);
+                return $this->startOfIndentedLine($tokens, $startIndex ?? $declarationIndex);
             }
         }
 
