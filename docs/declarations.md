@@ -297,7 +297,7 @@ echo $properties->content();
 `after("{\n")` drops the opening brace of the class. The slice keeps the
 blank line above the method, because the method starts on the next line.
 
-## Limits and failures
+## Selector scope
 
 Compiling, type-checking, and repairing code stay outside the selectors: they
 read tokens and find the declarations of well-formed code.

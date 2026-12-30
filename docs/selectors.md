@@ -127,7 +127,7 @@ inside the receiver, including an empty range at either boundary. Obtain
 source-validated ranges from slices. Direct `CodeSlice` construction and
 methods marked `@internal` are not public entry points.
 
-## Handle failures
+## Check a selection
 
 Use the exception category to decide whether to fix the request or select a
 fallback:

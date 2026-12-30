@@ -128,7 +128,7 @@ the file. For markers that only delimit an excerpt, such as
 `// example:start`, `afterLine()` and `beforeLine()` keep what lies between
 them, as in the first example on this page.
 
-## Limits and failures
+## Match boundaries
 
 - A marker matches text, never structure. `throughLine('</div>')` ends at the
   first closing tag, even inside a nested element: for nested structures, use

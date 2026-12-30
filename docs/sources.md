@@ -143,7 +143,7 @@ echo json_encode($source->lines(2, 2)->content())."\n";
 `content()` returns the complete source with its original line endings. A
 slice of whole lines ends before the line ending of its last line.
 
-## Limits and failures
+## Check the source
 
 The exceptions live in `Alto\Code\Slicer\Exception`.
 
