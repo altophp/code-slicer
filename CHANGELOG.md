@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.8.1] - 2027-01-01
+
+### Fixed
+
+- Select JavaScript and TypeScript methods by name even when a decorator
+  takes arguments. The slice includes the decorators.
+- Select methods in anonymous JavaScript classes without treating `extends`
+  as the class name.
+- Exclude PHP comments separated from a class or method by a blank line.
+  Keep attached comments, docblocks, attributes and indentation.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added
@@ -20,5 +31,6 @@
 - Preserve exact source content, byte ranges, and original line numbers.
 - Support structural selectors for PHP, JavaScript, TypeScript, CSS, and Twig.
 
+[0.8.1]: https://github.com/altophp/code-slicer/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/altophp/code-slicer/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/altophp/code-slicer/releases/tag/v0.7.0
