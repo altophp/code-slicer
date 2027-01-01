@@ -62,6 +62,54 @@ final class JavaScriptStructureTest extends TestCase
         }
         JS;
 
+    public function testAnAnonymousClassHasMethodsButNoClassName(): void
+    {
+        $code = <<<'JS'
+            export default class extends Controller {
+                connect() {}
+            }
+            const View = class {
+                render() {}
+            };
+            class Named {}
+            JS;
+        $structure = new JavaScriptSourceStructure($code);
+        $within = new SourceRange(0, strlen($code));
+
+        self::assertSame('Named', $structure->nextClass($within)?->name);
+        self::assertNull($structure->classNamed('extends', $within));
+        self::assertNull($structure->methodNamed('connect', $within)?->scope);
+        self::assertSame('    connect() {}', self::source($code)->slice()->method('connect')->content());
+        self::assertSame('    render() {}', self::source($code)->slice()->method('render')->content());
+    }
+
+    public function testADecoratorCallIsNotAMethod(): void
+    {
+        $source = self::source("class Widget {\n    @Input() render() {}\n}");
+
+        self::assertSame('    @Input() render() {}', $source->slice()->method('render')->content());
+
+        $this->expectException(SourceSymbolNotFound::class);
+        $source->slice()->method('Input');
+    }
+
+    public function testATypeScriptMethodKeepsItsDecorators(): void
+    {
+        $member = <<<'TS'
+                /** Draw the widget. */
+                @bound
+                @ui.Input({ key: name() })
+                public async render<T>(value: T) {}
+            TS;
+        $code = "class Widget {\n    @Field() title: string;\n\n" . $member . "\n}";
+        $source = self::source($code, self::language('typescript'));
+
+        self::assertSame($member, $source->slice()->method('render')->content());
+
+        $this->expectException(SourceSymbolNotFound::class);
+        $source->slice()->method('Field');
+    }
+
     public function testAFunctionKeepsItsJsDoc(): void
     {
         $content = self::module()->function('formatPrice')->content();
@@ -278,6 +326,9 @@ final class JavaScriptStructureTest extends TestCase
         $sources = [
             'class',
             'class {}',
+            'class () {}',
+            'class Broken { @ }',
+            'class Broken { @Input( }',
             'class MissingBody',
             'class Broken {',
             'function',
