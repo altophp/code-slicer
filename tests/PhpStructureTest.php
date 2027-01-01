@@ -28,6 +28,42 @@ use Alto\Code\Slicer\Structure\PhpSourceStructure;
  */
 final class PhpStructureTest extends TestCase
 {
+    public function testAClassLeavesOutADetachedComment(): void
+    {
+        $class = "/** A service. */\r\n#[Service]\r\nfinal class Example {}";
+        $source = CodeSource::fromString("<?php\r\n// Services\r\n \t\r\n" . $class, 'php');
+
+        self::assertSame($class, $source->slice()->class('Example')->content());
+    }
+
+    public function testAMethodLeavesOutADetachedComment(): void
+    {
+        $source = CodeSource::fromString(<<<'CODE'
+            class Example
+            {
+                // ----- helpers -----
+
+                public function help() {}
+            }
+            CODE, 'php');
+
+        self::assertSame('    public function help() {}', $source->slice()->method('help')->content());
+    }
+
+    public function testAMethodKeepsOnlyAttachedCommentsAndAttributes(): void
+    {
+        $method = <<<'CODE'
+                // Keep this comment.
+                #[Route(
+                    '/help',
+                )]
+                public function help() {}
+            CODE;
+        $source = CodeSource::fromString("class Example {\n    /** Detached. */\n\n" . $method . "\n}", 'php');
+
+        self::assertSame($method, $source->slice()->method('help')->content());
+    }
+
     public function testAWordInACommentIsNotAMethod(): void
     {
         $source = CodeSource::fromString(<<<'CODE'
