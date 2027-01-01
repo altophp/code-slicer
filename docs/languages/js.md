@@ -1,6 +1,6 @@
 # JavaScript
 
-Select named functions, classes, and methods while preserving their original source.
+Extract a JavaScript function or class method and keep its original source.
 After [installation](../installation.md), load Composer's autoloader and save the input under the filename shown.
 
 ## JavaScript functions

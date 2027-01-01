@@ -131,7 +131,7 @@ those of the slice because both count from the same source.
 A slice also carries the identity of its source: `language()` returns its
 `Language` or `null`, and `sourceName()` returns its name or `null`.
 
-## Limits and failures
+## Check source ranges
 
 - `new SourceRange($start, $end)` throws
   `Alto\Code\Slicer\Exception\InvalidSourceRange` when `$start` is negative or

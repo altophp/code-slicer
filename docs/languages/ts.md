@@ -1,6 +1,6 @@
 # TypeScript
 
-Select named functions, classes, and methods while preserving their original source.
+Extract TypeScript methods and generic functions with their type annotations intact.
 After [installation](../installation.md), load Composer's autoloader and save the input under the filename shown.
 
 ## TypeScript methods
